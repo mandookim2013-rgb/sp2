@@ -1,0 +1,125 @@
+
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Pastel Study Planner</title>
+<style>
+body{margin:0;background:#fafafa;font-family:Arial,sans-serif;color:#444}
+.wrap{max-width:1100px;margin:20px auto;padding:18px}
+.card{background:#fff;border:1px solid #ececec;border-radius:16px;padding:18px;margin-bottom:16px}
+h1{text-align:center}
+.grid{display:grid;grid-template-columns:repeat(4,1fr);gap:12px}
+input,textarea{width:100%;padding:8px;border:1px solid #ddd;border-radius:8px;box-sizing:border-box}
+button{padding:8px 12px;border:none;border-radius:8px;background:#e8e8e8;cursor:pointer}
+.palette{display:flex;gap:12px;align-items:flex-start;flex-wrap:wrap}
+.sw-item{display:flex;flex-direction:column;align-items:center;gap:4px;font-size:11px;color:#555}
+.sw{width:24px;height:24px;border-radius:50%;border:1px solid #bbb;cursor:pointer}
+.todo{display:flex;gap:8px;align-items:center;margin:6px 0}
+.done{text-decoration:line-through;opacity:.6}
+#tracker{display:grid;grid-template-columns:56px repeat(6,16px);grid-auto-rows:16px;gap:4px;align-items:center}
+.label{font-size:11px}
+.cell{width:16px;height:16px;border:1px solid #cfcfcf;border-radius:2px;cursor:pointer;background:#fff;box-sizing:border-box}
+@media(max-width:700px){.grid{grid-template-columns:1fr 1fr}}
+</style>
+</head>
+<body>
+<div class="wrap">
+<div class="card">
+<h1>Pastel Study Planner</h1>
+<div class="grid">
+<div><b>DATE</b><input type="date"></div>
+<div><b>D-DAY</b><input></div>
+<div><b>TOTAL</b><input id="total" readonly></div>
+<div><b>SONG</b><input></div>
+</div>
+</div>
+
+<div class="card">
+<h2>TO DO</h2>
+<div id="list"></div>
+<input id="task" placeholder="할 일">
+<button onclick="addTask()">추가</button>
+<div>완료율 <span id="rate">0%</span></div>
+</div>
+
+<div class="card">
+<h2>색상</h2>
+<div class="palette">
+<div class="sw-item">
+<div class="sw" style="background:#C6DBDA" onclick="pick('#C6DBDA')"></div>
+<span>사회</span>
+</div>
+<div class="sw-item">
+<div class="sw" style="background:#FEE1E8" onclick="pick('#FEE1E8')"></div>
+<span>과학</span>
+</div>
+<div class="sw-item">
+<div class="sw" style="background:#FED7C3" onclick="pick('#FED7C3')"></div>
+<span>단어</span>
+</div>
+<div class="sw-item">
+<div class="sw" style="background:#F6EAC2" onclick="pick('#F6EAC2')"></div>
+<span>수학</span>
+</div>
+<div class="sw-item">
+<div class="sw" style="background:#ECD5E3" onclick="pick('#ECD5E3')"></div>
+<span>영어</span>
+</div>
+<input type="color" onchange="pick(this.value)">
+</div>
+</div>
+
+<div class="card">
+<h2>10분 Tracker</h2>
+<div id="tracker"></div>
+</div>
+
+<div class="card">
+<h2>Memo</h2>
+<textarea rows="5"></textarea>
+</div>
+</div>
+<script>
+let color="#C6DBDA";
+function pick(c){color=c;}
+function addTask(){
+let v=document.getElementById("task").value.trim();
+if(!v)return;
+let d=document.createElement("div");
+d.className="todo";
+d.innerHTML='<input type="checkbox"><span contenteditable=true>'+v+'</span><button>x</button>';
+list.appendChild(d);
+document.getElementById("task").value="";
+d.querySelector("input").onchange=()=>{d.querySelector("span").classList.toggle("done");upd();}
+d.querySelector("button").onclick=()=>{d.remove();upd();}
+upd();
+}
+function upd(){
+let a=document.querySelectorAll(".todo").length;
+let b=document.querySelectorAll(".todo input:checked").length;
+rate.textContent=a?Math.round(b/a*100)+"%":"0%";
+}
+const t=document.getElementById("tracker");
+for(let h=0;h<24;h++){
+let l=document.createElement("div");
+l.className="label";
+l.textContent=(h+"").padStart(2,"0")+":00";
+t.appendChild(l);
+for(let i=0;i<6;i++){
+let c=document.createElement("div");
+c.className="cell";
+c.onclick=()=>{
+if(c.dataset.on){c.dataset.on="";c.style.background="#fff";}
+else{c.dataset.on="1";c.style.background=color;}
+let n=document.querySelectorAll('.cell[data-on="1"]').length;
+let m=n*10;
+total.value=Math.floor(m/60)+"시간 "+(m%60)+"분";
+};
+t.appendChild(c);
+}
+}
+</script>
+</body>
+</html>
